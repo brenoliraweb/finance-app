@@ -1,0 +1,1033 @@
+/* ==========================================================
+   1. Variáveis
+   ========================================================== */
+:root {
+    /* cores base */
+    --cor-fundo: #f4f4f6;
+    --cor-superficie: #ffffff;
+    --cor-texto: #17171c;
+    --cor-texto-suave: #5b5b66;
+    --cor-borda: #d6d6dd;
+    --cor-borda-suave: #e8e8ed;
+    --cor-primaria: #17171c;
+    --cor-primaria-texto: #ffffff;
+    --cor-secundaria: #ececf0;
+    --cor-foco: #2563eb;
+
+    /* cores de estado */
+    --cor-perigo: #c0262d;
+    --cor-perigo-fundo: #fde8e8;
+    --cor-sucesso: #15803d;
+    --cor-sucesso-fundo: #dcfce7;
+    --cor-alerta: #a14b06;
+    --cor-alerta-fundo: #fef3c7;
+
+    /* cores dos cartões */
+    --cor-cartao1-inicio: #8a05be;
+    --cor-cartao1-fim: #4c0370;
+    --cor-cartao2-inicio: #ea580c;
+    --cor-cartao2-fim: #9a3412;
+
+    /* raios */
+    --raio-p: 10px;
+    --raio-m: 14px;
+    --raio-g: 20px;
+    --raio-pilula: 999px;
+
+    /* espaçamentos */
+    --espaco-1: 4px;
+    --espaco-2: 8px;
+    --espaco-3: 12px;
+    --espaco-4: 16px;
+    --espaco-5: 24px;
+    --espaco-6: 32px;
+
+    /* sombras */
+    --sombra-p: 0 1px 2px rgba(23, 23, 28, 0.06);
+    --sombra-g: 0 10px 30px rgba(23, 23, 28, 0.14);
+}
+
+/* ==========================================================
+   2. Base
+   ========================================================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.4;
+    background: var(--cor-fundo);
+    color: var(--cor-texto);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+select {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+h1 {
+    font-size: 1.7rem;
+    letter-spacing: -0.02em;
+}
+
+h2 {
+    font-size: 1.1rem;
+    letter-spacing: -0.01em;
+}
+
+svg {
+    flex-shrink: 0;
+}
+
+/* tira as setinhas dos campos numéricos */
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Foco visível para quem navega pelo teclado */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+    outline: 3px solid var(--cor-foco);
+    outline-offset: 2px;
+}
+
+/* ==========================================================
+   3. Layout
+   ========================================================== */
+.container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: var(--espaco-5) var(--espaco-4) var(--espaco-6);
+}
+
+.inicio-topo {
+    margin-bottom: var(--espaco-5);
+}
+
+.inicio-topo p {
+    color: var(--cor-texto-suave);
+}
+
+.voltar {
+    color: inherit;
+    text-decoration: none;
+    font-weight: 500;
+    border-radius: var(--raio-p);
+    opacity: 0.9;
+}
+
+.voltar:hover {
+    opacity: 1;
+    text-decoration: underline;
+}
+
+.vazio {
+    padding: var(--espaco-5) var(--espaco-4);
+    text-align: center;
+    color: var(--cor-texto-suave);
+    background: var(--cor-superficie);
+    border: 1px dashed var(--cor-borda);
+    border-radius: var(--raio-m);
+}
+
+.vazio.ok {
+    color: var(--cor-sucesso);
+    border-color: var(--cor-sucesso-fundo);
+}
+
+.aviso {
+    padding: var(--espaco-3) var(--espaco-4);
+    margin-bottom: var(--espaco-4);
+    border-radius: var(--raio-m);
+    background: var(--cor-alerta-fundo);
+    color: var(--cor-alerta);
+}
+
+.etiqueta {
+    padding: 3px var(--espaco-3);
+    border-radius: var(--raio-pilula);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.etiqueta.paga {
+    background: var(--cor-sucesso-fundo);
+    color: var(--cor-sucesso);
+}
+
+.etiqueta.aberta {
+    background: var(--cor-alerta-fundo);
+    color: var(--cor-alerta);
+}
+
+.contador {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    margin-left: 4px;
+    border-radius: var(--raio-pilula);
+    background: var(--cor-secundaria);
+    color: var(--cor-texto-suave);
+    font-size: 0.8rem;
+    vertical-align: middle;
+}
+
+/* ==========================================================
+   4. Botões
+   ========================================================== */
+.botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--espaco-2);
+    min-height: 48px;
+    padding: var(--espaco-3) var(--espaco-5);
+    border: none;
+    border-radius: var(--raio-m);
+    background: var(--cor-primaria);
+    color: var(--cor-primaria-texto);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.botao:hover {
+    opacity: 0.9;
+}
+
+.botao:active {
+    transform: scale(0.98);
+}
+
+.botao.secundario {
+    background: var(--cor-secundaria);
+    color: var(--cor-texto);
+}
+
+.botao.perigo {
+    background: var(--cor-perigo);
+    color: #fff;
+}
+
+.botao.largo {
+    width: 100%;
+}
+
+.botao-novo {
+    margin-bottom: var(--espaco-5);
+}
+
+/* botão quadrado só com ícone */
+.botao-icone {
+    display: inline-grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--cor-borda-suave);
+    border-radius: var(--raio-p);
+    background: var(--cor-superficie);
+    color: var(--cor-texto-suave);
+}
+
+.botao-icone:hover {
+    color: var(--cor-texto);
+    border-color: var(--cor-borda);
+}
+
+.botao-icone.perigo:hover {
+    color: var(--cor-perigo);
+    background: var(--cor-perigo-fundo);
+    border-color: var(--cor-perigo-fundo);
+}
+
+.botao-pequeno {
+    padding: 6px var(--espaco-3);
+    border: none;
+    border-radius: var(--raio-pilula);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.botao-pequeno.sucesso {
+    background: var(--cor-sucesso-fundo);
+    color: var(--cor-sucesso);
+}
+
+/* botão com cara de link */
+.link {
+    border: none;
+    background: none;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+/* ==========================================================
+   5. Grupo de opções (segmentado e chips)
+   ========================================================== */
+.opcoes {
+    display: flex;
+    gap: var(--espaco-2);
+}
+
+.opcao-botao {
+    border: 1px solid var(--cor-borda);
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    font-weight: 500;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.opcao-botao[aria-pressed="true"] {
+    border-color: var(--cor-primaria);
+    background: var(--cor-primaria);
+    color: var(--cor-primaria-texto);
+}
+
+/* segmentado: botões lado a lado, mesma largura, dentro de uma "trilha" */
+.opcoes.segmentado {
+    padding: var(--espaco-1);
+    gap: var(--espaco-1);
+    border-radius: var(--raio-m);
+    background: var(--cor-secundaria);
+}
+
+.opcoes.segmentado .opcao-botao {
+    flex: 1;
+    min-height: 40px;
+    border-color: transparent;
+    border-radius: var(--raio-p);
+    background: transparent;
+}
+
+.opcoes.segmentado .opcao-botao[aria-pressed="true"] {
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    font-weight: 700;
+    box-shadow: 0 1px 3px rgba(23, 23, 28, 0.15);
+}
+
+/* chips: pílulas que quebram linha */
+.opcoes.chips {
+    flex-wrap: wrap;
+}
+
+.opcoes.chips .opcao-botao {
+    min-height: 36px;
+    padding: 0 var(--espaco-4);
+    border-radius: var(--raio-pilula);
+}
+
+/* ==========================================================
+   6. Início: cartões de crédito
+   ========================================================== */
+.grade-cartoes {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--espaco-4);
+}
+
+/* cada cartão define as próprias cores (usado no Início e no topo da fatura) */
+[data-cartao="cartao1"] {
+    --cor-inicio: var(--cor-cartao1-inicio);
+    --cor-fim: var(--cor-cartao1-fim);
+}
+
+[data-cartao="cartao2"] {
+    --cor-inicio: var(--cor-cartao2-inicio);
+    --cor-fim: var(--cor-cartao2-fim);
+}
+
+.cartao {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-1);
+    aspect-ratio: 1.586; /* proporção de um cartão de crédito real */
+    padding: var(--espaco-5);
+    border-radius: var(--raio-g);
+    background: linear-gradient(135deg, var(--cor-inicio), var(--cor-fim));
+    color: #fff;
+    text-decoration: none;
+    box-shadow: var(--sombra-g);
+    transition: transform 0.15s ease;
+}
+
+.cartao:hover {
+    transform: translateY(-2px);
+}
+
+/* brilho decorativo no canto */
+.cartao::before {
+    content: "";
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    right: -90px;
+    top: -110px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* "chip" decorativo do cartão */
+.cartao::after {
+    content: "";
+    position: absolute;
+    top: var(--espaco-5);
+    right: var(--espaco-5);
+    width: 42px;
+    height: 32px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #fde68a, #d97706);
+    opacity: 0.9;
+}
+
+.cartao-nome {
+    font-weight: 700;
+    font-size: 1.15rem;
+}
+
+.cartao-total {
+    margin-top: auto;
+    font-size: 1.9rem;
+    letter-spacing: -0.02em;
+}
+
+.cartao-divisao {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-1) var(--espaco-4);
+    font-size: 0.9rem;
+}
+
+.cartao small {
+    opacity: 0.85;
+}
+
+/* ==========================================================
+   7. Fatura: topo colorido com mês e totais
+   ========================================================== */
+.fatura-topo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+    padding: var(--espaco-4) var(--espaco-4) var(--espaco-5);
+    margin-bottom: var(--espaco-4);
+    border-radius: var(--raio-g);
+    background: linear-gradient(135deg, var(--cor-inicio), var(--cor-fim));
+    color: #fff;
+    box-shadow: var(--sombra-g);
+}
+
+.fatura-topo-linha {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 26px;
+}
+
+.fatura-topo .etiqueta.aberta {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+}
+
+.fatura-topo .etiqueta.paga {
+    background: #fff;
+    color: var(--cor-sucesso);
+}
+
+.navegacao-mes {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-2);
+    margin-top: var(--espaco-2);
+}
+
+.botao-mes {
+    display: inline-grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: var(--raio-p);
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+}
+
+.botao-mes:hover {
+    background: rgba(255, 255, 255, 0.26);
+}
+
+.navegacao-mes-botao {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--espaco-2);
+    min-height: 42px;
+    padding: 0 var(--espaco-3);
+    border: none;
+    border-radius: var(--raio-p);
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.02rem;
+}
+
+.navegacao-mes-botao:hover {
+    background: rgba(255, 255, 255, 0.26);
+}
+
+.fatura-topo-vencimento {
+    font-size: 0.85rem;
+    opacity: 0.85;
+    text-align: center;
+}
+
+.fatura-topo-total {
+    margin-top: var(--espaco-2);
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    text-align: center;
+}
+
+.fatura-topo-divisao {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--espaco-2);
+}
+
+.fatura-topo-divisao div {
+    padding: var(--espaco-2) var(--espaco-3);
+    border-radius: var(--raio-p);
+    background: rgba(255, 255, 255, 0.14);
+    text-align: center;
+}
+
+.fatura-topo-divisao dt {
+    font-size: 0.8rem;
+    opacity: 0.85;
+}
+
+.fatura-topo-divisao dd {
+    font-weight: 700;
+}
+
+/* ==========================================================
+   8. Fatura: minha parte
+   ========================================================== */
+.minha-parte {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    padding: var(--espaco-4);
+    margin-bottom: var(--espaco-4);
+    background: var(--cor-superficie);
+    border-radius: var(--raio-m);
+    box-shadow: var(--sombra-p);
+}
+
+.minha-parte-topo {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--espaco-2);
+}
+
+.minha-parte-valor {
+    font-weight: 700;
+}
+
+.minha-parte-valor small {
+    font-weight: 400;
+    color: var(--cor-texto-suave);
+}
+
+.barra {
+    height: 8px;
+    border-radius: var(--raio-pilula);
+    background: var(--cor-secundaria);
+    overflow: hidden;
+}
+
+.barra-preenchida {
+    height: 100%;
+    border-radius: var(--raio-pilula);
+    background: var(--cor-sucesso);
+    transition: width 0.25s ease;
+}
+
+.minha-parte-status {
+    font-size: 0.95rem;
+    color: var(--cor-texto-suave);
+}
+
+.minha-parte-status strong {
+    color: var(--cor-texto);
+}
+
+.minha-parte-status.ok {
+    color: var(--cor-sucesso);
+    font-weight: 600;
+}
+
+/* ==========================================================
+   9. Fatura: filtro e listas de gastos
+   ========================================================== */
+.filtro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+    margin-bottom: var(--espaco-2);
+}
+
+.filtro-total {
+    font-size: 0.95rem;
+    color: var(--cor-texto-suave);
+}
+
+.filtro-total strong {
+    color: var(--cor-texto);
+}
+
+.lista-cabecalho {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-2);
+    margin: var(--espaco-4) 0 var(--espaco-3);
+}
+
+.lista-cabecalho h2 {
+    font-size: 1rem;
+}
+
+.lista-gastos {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+}
+
+/*
+  Cada gasto:
+  [✓] Título ............ R$ 100,00
+      Maria  1/3 de ...    [editar][excluir]
+*/
+.item-gasto {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+        "check titulo valor"
+        "check meta   acoes";
+    column-gap: var(--espaco-3);
+    row-gap: var(--espaco-2);
+    align-items: center;
+    padding: var(--espaco-3) var(--espaco-3) var(--espaco-3) var(--espaco-4);
+    background: var(--cor-superficie);
+    border-radius: var(--raio-m);
+    box-shadow: var(--sombra-p);
+}
+
+.item-check {
+    grid-area: check;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 2px solid var(--cor-borda);
+    border-radius: 50%;
+    background: var(--cor-superficie);
+    color: transparent;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.item-check:hover {
+    border-color: var(--cor-sucesso);
+    color: var(--cor-sucesso);
+}
+
+.item-check[aria-pressed="true"] {
+    border-color: var(--cor-sucesso);
+    background: var(--cor-sucesso);
+    color: #fff;
+}
+
+.item-titulo {
+    grid-area: titulo;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.item-valor {
+    grid-area: valor;
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.item-meta {
+    grid-area: meta;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-1) var(--espaco-2);
+    min-width: 0;
+    color: var(--cor-texto-suave);
+    font-size: 0.82rem;
+}
+
+.item-quem {
+    padding: 1px var(--espaco-2);
+    border-radius: var(--raio-pilula);
+    background: var(--cor-alerta-fundo);
+    color: var(--cor-alerta);
+    font-weight: 600;
+}
+
+.item-quem.eu {
+    background: var(--cor-secundaria);
+    color: var(--cor-texto-suave);
+}
+
+.item-acoes {
+    grid-area: acoes;
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--espaco-1);
+}
+
+.item-acoes .botao-icone {
+    width: 34px;
+    height: 34px;
+    border-color: transparent;
+    background: transparent;
+}
+
+.item-gasto.pago .item-titulo,
+.item-gasto.pago .item-valor {
+    color: var(--cor-texto-suave);
+    text-decoration: line-through;
+}
+
+/* seção "Pagos", que abre e fecha */
+.secao-pagos {
+    margin-top: var(--espaco-4);
+}
+
+.secao-pagos summary {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-1);
+    padding: var(--espaco-2) 0;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    border-radius: var(--raio-p);
+}
+
+.secao-pagos summary::-webkit-details-marker {
+    display: none;
+}
+
+/* setinha que gira quando a seção abre */
+.secao-pagos summary::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    margin-left: auto;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform 0.15s ease;
+}
+
+.secao-pagos[open] summary::after {
+    transform: rotate(-135deg);
+}
+
+.secao-pagos .lista-gastos {
+    margin-top: var(--espaco-2);
+}
+
+/* ==========================================================
+   10. Formulário
+   ========================================================== */
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+    padding: var(--espaco-5) var(--espaco-4);
+    margin-bottom: var(--espaco-5);
+    background: var(--cor-superficie);
+    border-radius: var(--raio-g);
+    box-shadow: var(--sombra-p);
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+}
+
+.campo-rotulo {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--cor-texto-suave);
+}
+
+.campo input[type="text"],
+.campo-moeda,
+.contador-parcelas input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 var(--espaco-3);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-p);
+    background: var(--cor-superficie);
+    font-size: 1rem;
+}
+
+.campo input[type="text"]:focus-visible,
+.contador-parcelas input:focus-visible {
+    outline: none;
+    border-color: var(--cor-foco);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+}
+
+/* campo de dinheiro com "R$" na frente */
+.campo-moeda {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-2);
+    color: var(--cor-texto-suave);
+}
+
+.campo-moeda:focus-within {
+    border-color: var(--cor-foco);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+}
+
+.campo-moeda input {
+    flex: 1;
+    min-width: 0;
+    height: 46px;
+    border: none;
+    background: transparent;
+    color: var(--cor-texto);
+    font-size: 1rem;
+}
+
+.campo-moeda input:focus-visible {
+    outline: none;
+}
+
+/* parcelas: [-] 3 [+]  3x de R$ 100,00 */
+.contador-parcelas {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-2);
+    flex-wrap: wrap;
+}
+
+.contador-parcelas .botao-icone {
+    width: 48px;
+    height: 48px;
+}
+
+.contador-parcelas input {
+    width: 72px;
+    text-align: center;
+    font-weight: 700;
+}
+
+.previa-parcela {
+    color: var(--cor-texto-suave);
+    font-size: 0.9rem;
+}
+
+/* botão que parece um campo e abre o seletor de mês */
+.campo-seletor {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-2);
+    min-height: 48px;
+    padding: 0 var(--espaco-3);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-p);
+    background: var(--cor-superficie);
+    text-align: left;
+    font-size: 1rem;
+}
+
+.campo-seletor span {
+    flex: 1;
+}
+
+.campo-seletor svg {
+    color: var(--cor-texto-suave);
+}
+
+.formulario .acoes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--espaco-2);
+    margin-top: var(--espaco-2);
+}
+
+.erro {
+    padding: var(--espaco-3);
+    border-radius: var(--raio-p);
+    background: var(--cor-perigo-fundo);
+    color: var(--cor-perigo);
+    font-weight: 500;
+}
+
+/* ==========================================================
+   11. Modal e seletor de mês
+   ========================================================== */
+.modal {
+    width: min(400px, calc(100% - 2 * var(--espaco-4)));
+    margin: auto;
+    padding: 0;
+    border: none;
+    border-radius: var(--raio-g);
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
+}
+
+.modal[open] {
+    animation: modal-entrar 0.18s ease-out;
+}
+
+@keyframes modal-entrar {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+    }
+}
+
+/* fundo escuro atrás do modal */
+.modal::backdrop {
+    background: rgba(23, 23, 28, 0.5);
+}
+
+.modal-conteudo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+    padding: var(--espaco-5);
+}
+
+.modal-mensagem {
+    color: var(--cor-texto-suave);
+}
+
+.modal-acoes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--espaco-2);
+}
+
+.seletor-ano {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.seletor-ano strong {
+    font-size: 1.2rem;
+}
+
+.grade-meses {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--espaco-2);
+}
+
+.mes-botao {
+    position: relative;
+    min-height: 48px;
+    border: 1px solid var(--cor-borda-suave);
+    border-radius: var(--raio-p);
+    background: var(--cor-superficie);
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.mes-botao:hover {
+    border-color: var(--cor-borda);
+    background: var(--cor-fundo);
+}
+
+/* pontinho no mês da fatura atual */
+.mes-botao.destaque::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 6px;
+    width: 5px;
+    height: 5px;
+    margin-left: -2.5px;
+    border-radius: 50%;
+    background: var(--cor-foco);
+}
+
+.mes-botao[aria-pressed="true"] {
+    border-color: var(--cor-primaria);
+    background: var(--cor-primaria);
+    color: var(--cor-primaria-texto);
+}
+
+.mes-botao[aria-pressed="true"].destaque::after {
+    background: #fff;
+}
+
+/* ==========================================================
+   12. Telas maiores
+   ========================================================== */
+@media (min-width: 560px) {
+    .container {
+        padding: var(--espaco-6) var(--espaco-5);
+    }
+
+    h1 {
+        font-size: 2rem;
+    }
+
+    .grade-cartoes {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .fatura-topo {
+        padding: var(--espaco-5);
+    }
+
+    .botao-novo {
+        width: auto;
+    }
+}
