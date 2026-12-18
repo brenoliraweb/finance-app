@@ -1,6 +1,6 @@
 // Funções puras: recebem dados e devolvem um resultado, sem alterar nada fora delas.
 // Assim podem ser usadas em qualquer componente e são fáceis de testar.
-import { CARTOES } from "../data/cartoes.js";
+import { CONTAS } from "../data/cartoes.js";
 import { diferencaEmMeses, mesFaturaAtual, mesValido, somarMeses } from "./datas.js";
 
 // Soma um campo numérico de uma lista (por padrão, o campo "valor").
@@ -22,10 +22,12 @@ export function filtrarPorResponsavel(gastos, responsavel) {
 // Gastos salvos antes da fatura por mês não têm "mesInicial" nem "mesesPagos".
 // Esta função completa esses campos para todo gasto ter o mesmo formato.
 export function normalizarGasto(gasto) {
-    const cartao = CARTOES.find((c) => c.id === gasto.cartao) ?? CARTOES[0];
+    const cartao = CONTAS.find((c) => c.id === gasto.cartao) ?? CONTAS[0];
     return {
         ...gasto,
         pessoa: gasto.pessoa ?? "",
+        // com quem é a dívida (só usado fora do cartão)
+        credor: gasto.credor ?? "",
         mesInicial: mesValido(gasto.mesInicial) ? gasto.mesInicial : mesFaturaAtual(cartao),
         mesesPagos: Array.isArray(gasto.mesesPagos) ? gasto.mesesPagos : [],
     };
@@ -106,4 +108,14 @@ export function filtrarPorPessoa(gastos, nome) {
 export function calcularFalta(minhaParte, guardado) {
     const centavos = Math.round(minhaParte * 100) - Math.round(guardado * 100);
     return Math.max(centavos, 0) / 100;
+}
+
+// Lista com quem tenho dívidas fora do cartão, sem repetir e em ordem alfabética.
+export function listarCredores(gastos) {
+    const nomes = gastos.map((g) => g.credor).filter((nome) => nome);
+    return [...new Set(nomes)].sort((a, b) => a.localeCompare(b, "pt-BR"));
+}
+
+export function filtrarPorCredor(gastos, credor) {
+    return gastos.filter((g) => g.credor === credor);
 }

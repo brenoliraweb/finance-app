@@ -46,23 +46,22 @@ const App = () => {
     );
   };
 
+  const propsFatura = {
+    gastos,
+    valoresGuardados,
+    onAlterarGuardado: alterarGuardado,
+    onAdicionar: adicionarGasto,
+    onEditar: editarGasto,
+    onExcluir: excluirGasto,
+    onMarcarPagamento: marcarPagamento,
+  };
+
   return (
     <Routes>
       <Route path='/' element={<Inicio gastos={gastos} />} />
-      <Route
-        path='/cartao/:cartaoId'
-        element={
-          <Fatura
-            gastos={gastos}
-            valoresGuardados={valoresGuardados}
-            onAlterarGuardado={alterarGuardado}
-            onAdicionar={adicionarGasto}
-            onEditar={editarGasto}
-            onExcluir={excluirGasto}
-            onMarcarPagamento={marcarPagamento}
-          />
-        }
-      />
+      <Route path='/cartao/:cartaoId' element={<Fatura {...propsFatura} />} />
+      {/* Mesma tela da fatura, mas para as dívidas feitas fora do cartão */}
+      <Route path='/outros' element={<Fatura {...propsFatura} contaId='outros' />} />
     </Routes>
   )
 };

@@ -18,9 +18,10 @@ export function mesValido(texto) {
 
 // Fatura que está em aberto hoje: se o vencimento deste mês ainda não
 // passou, é a deste mês; se já passou, é a do mês que vem.
+// Sem vencimento (dívidas fora do cartão): é sempre o mês de hoje.
 export function mesFaturaAtual(cartao, hoje = new Date()) {
     const mes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
-    if (hoje.getDate() > cartao.vencimento) {
+    if (cartao.vencimento != null && hoje.getDate() > cartao.vencimento) {
         mes.setMonth(mes.getMonth() + 1);
     }
     return paraTextoMes(mes);

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
-import { CARTOES } from "../data/cartoes.js";
+import { CONTAS } from "../data/cartoes.js";
 import ItemGasto from "../components/ItemGasto.jsx";
 import FormularioGasto from "../components/FormularioGasto.jsx";
 import MinhaParte from "../components/MinhaParte.jsx";
@@ -20,15 +20,19 @@ import {
 import {
   calcularResumo,
   filtrarPorCartao,
+  filtrarPorCredor,
   filtrarPorPessoa,
   filtrarPorResponsavel,
   itensDoMes,
+  listarCredores,
   listarPessoas,
   mesesPendentesAntes,
   somarValores,
 } from "../utils/calculos.js";
 
+// contaId vem por props na rota /outros; nas rotas de cartão vem da URL.
 function Fatura({
+  contaId,
   gastos,
   valoresGuardados,
   onAlterarGuardado,
@@ -37,7 +41,8 @@ function Fatura({
   onExcluir,
   onMarcarPagamento,
 }) {
-  const { cartaoId } = useParams();
+  const { cartaoId: idDaUrl } = useParams();
+  const cartaoId = contaId ?? idDaUrl;
   // useSearchParams lê e altera a parte "?mes=2026-11" da URL.
   // Guardar o mês na URL faz ele continuar o mesmo depois do F5.
   const [searchParams, setSearchParams] = useSearchParams();
@@ -47,10 +52,12 @@ function Fatura({
   const [gastoEditando, setGastoEditando] = useState(null);
   // Nome escolhido no filtro: "todos", "Eu" ou o nome de um terceiro.
   const [filtroPessoa, setFiltroPessoa] = useState("todos");
+  // Fora do cartão: com quem é a dívida ("todos" ou o nome, ex: "Tia").
+  const [filtroCredor, setFiltroCredor] = useState("todos");
   // Gasto que está esperando confirmação no modal de exclusão (null = modal fechado).
   const [gastoParaExcluir, setGastoParaExcluir] = useState(null);
 
-  const cartao = CARTOES.find((c) => c.id === cartaoId);
+  const cartao = CONTAS.find((c) => c.id === cartaoId);
 
   if (!cartao) {
     return (
@@ -61,6 +68,8 @@ function Fatura({
     );
   }
 
+  // avulso = dívidas fora do cartão: não tem fatura nem vencimento fixo
+  const avulso = Boolean(cartao.avulso);
   const mesAtual = mesFaturaAtual(cartao);
   const mesDaUrl = searchParams.get("mes");
   const mes = mesValido(mesDaUrl) ? mesDaUrl : mesAtual;
@@ -72,7 +81,15 @@ function Fatura({
   // Estado derivado: tudo abaixo é calculado a partir de "gastos" a cada
   // renderização. Não precisa de useState, porque nunca fica desatualizado.
   const gastosDoCartao = filtrarPorCartao(gastos, cartaoId);
-  const itens = itensDoMes(gastosDoCartao, mes);
+  const itensDoMesTodos = itensDoMes(gastosDoCartao, mes);
+
+  // Fora do cartão dá para ver só as dívidas com uma pessoa/loja.
+  const credoresDoMes = avulso ? listarCredores(itensDoMesTodos) : [];
+  const opcoesCredor = ["todos", ...credoresDoMes];
+  const credorAtivo = opcoesCredor.includes(filtroCredor) ? filtroCredor : "todos";
+  const itens =
+    credorAtivo === "todos" ? itensDoMesTodos : filtrarPorCredor(itensDoMesTodos, credorAtivo);
+
   const resumo = calcularResumo(itens);
   const pendentes = itens.filter((item) => !item.pago);
   const faturaPaga = itens.length > 0 && pendentes.length === 0;
@@ -96,6 +113,7 @@ function Fatura({
 
   // nomes de todos os cartões, para o formulário sugerir
   const nomesSugeridos = listarPessoas(gastos);
+  const credoresSugeridos = listarCredores(gastos);
   const chaveGuardado = `${cartaoId}:${mes}`;
   const guardado = valoresGuardados[chaveGuardado] ?? 0;
 
@@ -172,7 +190,10 @@ function Fatura({
 
         <h1>{cartao.nome}</h1>
 
-        <nav className="navegacao-mes" aria-label="Escolher mês da fatura">
+        <nav
+          className="navegacao-mes"
+          aria-label={avulso ? "Escolher mês" : "Escolher mês da fatura"}
+        >
           <button
             type="button"
             className="botao-mes"
@@ -184,9 +205,9 @@ function Fatura({
           <SeletorMes
             valor={mes}
             onChange={irParaMes}
-            titulo="Escolher fatura"
+            titulo={avulso ? "Escolher mês" : "Escolher fatura"}
             mesDestaque={mesAtual}
-            textoAtalho="Ir para a fatura atual"
+            textoAtalho={avulso ? "Ir para o mês atual" : "Ir para a fatura atual"}
             className="navegacao-mes-botao"
           >
             <span>{capitalizar(nomeDoMes(mes))}</span>
@@ -202,7 +223,11 @@ function Fatura({
           </button>
         </nav>
 
-        <p className="fatura-topo-vencimento">Vence em {dataDeVencimento(cartao, mes)}</p>
+        <p className="fatura-topo-vencimento">
+          {avulso
+            ? "Compras parceladas por fora do cartão"
+            : `Vence em ${dataDeVencimento(cartao, mes)}`}
+        </p>
         <p className="fatura-topo-total">{formatarMoeda(resumo.total)}</p>
 
         <dl className="fatura-topo-divisao">
@@ -216,6 +241,22 @@ function Fatura({
           </div>
         </dl>
       </header>
+
+      {credoresDoMes.length > 1 && (
+        <div className="filtro">
+          <span className="campo-rotulo">Dívidas com</span>
+          <Opcoes
+            rotulo="Dívidas com"
+            variante="chips"
+            opcoes={opcoesCredor.map((nome) => ({
+              valor: nome,
+              rotulo: nome === "todos" ? "Todos" : nome,
+            }))}
+            valor={credorAtivo}
+            onChange={setFiltroCredor}
+          />
+        </div>
+      )}
 
       {mesesAtrasados.length > 0 && (
         <p className="aviso">
@@ -231,6 +272,7 @@ function Fatura({
         key={chaveGuardado}
         minhaParte={minhaParteAPagar}
         temGastosMeus={meusItens.length > 0}
+        avulso={avulso}
         guardado={guardado}
         onAlterarGuardado={(valor) => onAlterarGuardado(chaveGuardado, valor)}
       />
@@ -239,6 +281,9 @@ function Fatura({
         <FormularioGasto
           key={gastoEditando ? gastoEditando.id : "novo"}
           cartaoInicial={cartaoId}
+          avulso={avulso}
+          credorPadrao={credorAtivo === "todos" ? "" : credorAtivo}
+          credoresSugeridos={credoresSugeridos}
           gastoInicial={gastoEditando}
           mesPadrao={mes}
           nomesSugeridos={nomesSugeridos}
@@ -247,7 +292,7 @@ function Fatura({
         />
       ) : (
         <button className="botao largo botao-novo" onClick={abrirNovo}>
-          <IconeMais /> Novo gasto
+          <IconeMais /> {avulso ? "Nova dívida" : "Novo gasto"}
         </button>
       )}
 
@@ -274,12 +319,14 @@ function Fatura({
       )}
 
       {itens.length === 0 ? (
-        <p className="vazio">Nenhum gasto nesta fatura.</p>
+        <p className="vazio">
+          {avulso ? "Nenhuma parcela neste mês." : "Nenhum gasto nesta fatura."}
+        </p>
       ) : itensVisiveis.length === 0 ? (
         <p className="vazio">
           {filtroAtivo === "Eu"
-            ? "Você não tem gastos nesta fatura."
-            : `${filtroAtivo} não tem gastos nesta fatura.`}
+            ? `Você não tem gastos ${avulso ? "neste mês" : "nesta fatura"}.`
+            : `${filtroAtivo} não tem gastos ${avulso ? "neste mês" : "nesta fatura"}.`}
         </p>
       ) : (
         <>
@@ -289,7 +336,7 @@ function Fatura({
             </h2>
             {filtroAtivo === "todos" && pendentes.length > 0 && (
               <button type="button" className="botao-pequeno sucesso" onClick={pagarFaturaInteira}>
-                Pagar fatura inteira
+                {avulso ? "Pagar tudo do mês" : "Pagar fatura inteira"}
               </button>
             )}
           </div>

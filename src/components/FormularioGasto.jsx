@@ -20,8 +20,12 @@ const OPCOES_CARTAO = CARTOES.map((c) => ({ valor: c.id, rotulo: c.nome }));
 
 // gastoInicial é opcional: quando vem preenchido, o formulário serve para editar.
 // mesPadrao é a fatura que está aberta na tela, usada como sugestão para gastos novos.
+// avulso: dívida fora do cartão. Não escolhe cartão e pede com quem é a dívida.
 function FormularioGasto({
     cartaoInicial,
+    avulso = false,
+    credorPadrao = "",
+    credoresSugeridos = [],
     gastoInicial,
     mesPadrao,
     nomesSugeridos = [],
@@ -42,6 +46,7 @@ function FormularioGasto({
     const [responsavel, setResponsavel] = useState(gastoInicial?.responsavel ?? "eu");
     const [pessoa, setPessoa] = useState(gastoInicial?.pessoa ?? "");
     const [cartao, setCartao] = useState(gastoInicial?.cartao ?? cartaoInicial);
+    const [credor, setCredor] = useState(gastoInicial?.credor ?? credorPadrao);
     const [mesInicial, setMesInicial] = useState(gastoInicial?.mesInicial ?? mesPadrao);
     const [erro, setErro] = useState("");
 
@@ -50,6 +55,10 @@ function FormularioGasto({
     const quantidade = Number(parcelas);
     const previaParcela =
         parcelado && valorNumero > 0 && quantidade >= 2 ? valorNumero / quantidade : null;
+
+    let rotuloMes;
+    if (avulso) rotuloMes = parcelado ? "Mês da primeira parcela" : "Mês do pagamento";
+    else rotuloMes = parcelado ? "Fatura da primeira parcela" : "Fatura";
 
     function mudarParcelas(diferenca) {
         setParcelas(Math.max(2, (Number(parcelas) || 2) + diferenca));
@@ -60,7 +69,11 @@ function FormularioGasto({
 
         // validações
         if (titulo.trim() === "") {
-            setErro("Informe o título do gasto.");
+            setErro(avulso ? "Informe o que foi comprado." : "Informe o título do gasto.");
+            return;
+        }
+        if (avulso && credor.trim() === "") {
+            setErro("Informe com quem é a dívida (pessoa ou loja).");
             return;
         }
         if (valorNumero <= 0) {
@@ -97,7 +110,9 @@ function FormularioGasto({
             responsavel: responsavel,
             // o nome só faz sentido quando quem comprou foi outra pessoa
             pessoa: responsavel === "terceiro" ? pessoa.trim() : "",
-            cartao: cartao,
+            cartao: avulso ? cartaoInicial : cartao,
+            // com quem é a dívida: só faz sentido fora do cartão
+            credor: avulso ? credor.trim() : "",
             mesInicial: mesInicial,
             mesesPagos: mesesPagos,
         };
@@ -107,19 +122,46 @@ function FormularioGasto({
 
     return (
         <form className="formulario" onSubmit={handleSubmit}>
-            <h2>{editando ? "Editar gasto" : "Novo gasto"}</h2>
+            <h2>
+                {avulso
+                    ? editando ? "Editar dívida" : "Nova dívida fora do cartão"
+                    : editando ? "Editar gasto" : "Novo gasto"}
+            </h2>
 
             {erro && <p className="erro">{erro}</p>}
 
             <label className="campo">
-                <span className="campo-rotulo">Título</span>
+                <span className="campo-rotulo">{avulso ? "O que foi comprado" : "Título"}</span>
                 <input
                     type="text"
                     value={titulo}
                     onChange={(e) => setTitulo(e.target.value)}
-                    placeholder="Ex: Tênis"
+                    placeholder={avulso ? "Ex: Roupas da loja" : "Ex: Tênis"}
                 />
             </label>
+
+            {avulso && (
+                <div className="campo">
+                    <label className="campo">
+                        <span className="campo-rotulo">Com quem é a dívida</span>
+                        <input
+                            type="text"
+                            value={credor}
+                            onChange={(e) => setCredor(e.target.value)}
+                            placeholder="Ex: Loja da tia"
+                        />
+                    </label>
+                    {credoresSugeridos.length > 0 && (
+                        <Opcoes
+                            rotulo="Já usados"
+                            variante="chips"
+                            opcoes={credoresSugeridos.map((nome) => ({ valor: nome, rotulo: nome }))}
+                            valor={credor.trim()}
+                            onChange={setCredor}
+                        />
+                    )}
+                </div>
+            )}
 
             <label className="campo">
                 <span className="campo-rotulo">Valor total</span>
@@ -217,21 +259,21 @@ function FormularioGasto({
                 </div>
             )}
 
-            <div className="campo">
-                <span className="campo-rotulo">Cartão</span>
-                <Opcoes rotulo="Cartão" opcoes={OPCOES_CARTAO} valor={cartao} onChange={setCartao} />
-            </div>
+            {!avulso && (
+                <div className="campo">
+                    <span className="campo-rotulo">Cartão</span>
+                    <Opcoes rotulo="Cartão" opcoes={OPCOES_CARTAO} valor={cartao} onChange={setCartao} />
+                </div>
+            )}
 
             <div className="campo">
-                <span className="campo-rotulo">
-                    {parcelado ? "Fatura da primeira parcela" : "Fatura"}
-                </span>
+                <span className="campo-rotulo">{rotuloMes}</span>
                 <SeletorMes
                     valor={mesInicial}
                     onChange={setMesInicial}
-                    titulo={parcelado ? "Fatura da primeira parcela" : "Fatura do gasto"}
+                    titulo={rotuloMes}
                     mesDestaque={mesPadrao}
-                    textoAtalho="Usar a fatura que estou vendo"
+                    textoAtalho={avulso ? "Usar o mês que estou vendo" : "Usar a fatura que estou vendo"}
                     className="campo-seletor"
                 >
                     <IconeCalendario />

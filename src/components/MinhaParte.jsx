@@ -4,7 +4,9 @@ import { calcularFalta } from '../utils/calculos.js';
 
 // Mostra quanto da minha parte falta pagar e quanto ainda preciso juntar.
 // minhaParte: quanto da minha parte ainda está sem pagar neste mês.
-function MinhaParte({ minhaParte, temGastosMeus, guardado, onAlterarGuardado }) {
+// avulso: dívidas fora do cartão, onde o período é o mês e não a fatura.
+function MinhaParte({ minhaParte, temGastosMeus, guardado, onAlterarGuardado, avulso = false }) {
+    const periodo = avulso ? 'deste mês' : 'desta fatura';
     // O campo guarda o texto digitado (ex: "10," ou ""), que nem sempre é um
     // número válido. Para o App só mandamos o número.
     const [texto, setTexto] = useState(guardado > 0 ? String(guardado) : '');
@@ -24,9 +26,9 @@ function MinhaParte({ minhaParte, temGastosMeus, guardado, onAlterarGuardado }) 
 
     let status;
     if (!temGastosMeus) {
-        status = <p className="minha-parte-status">Você não tem gastos nesta fatura.</p>;
+        status = <p className="minha-parte-status">Você não tem gastos {avulso ? 'neste mês' : 'nesta fatura'}.</p>;
     } else if (minhaParte === 0) {
-        status = <p className="minha-parte-status ok">Sua parte desta fatura já está paga.</p>;
+        status = <p className="minha-parte-status ok">Sua parte {periodo} já está paga.</p>;
     } else if (falta > 0) {
         status = (
             <p className="minha-parte-status">

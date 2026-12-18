@@ -29,6 +29,7 @@ const ItemGasto = ({ item, onEditar, onExcluir, onAlternarPago }) => {
 
         <small className="item-meta">
             <span className={item.responsavel === 'eu' ? 'item-quem eu' : 'item-quem'}>{quem}</span>
+            {item.credor && <span className="item-credor">{item.credor}</span>}
             {detalhe}
         </small>
 

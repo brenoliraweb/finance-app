@@ -1,9 +1,10 @@
 # Finance
 
-Controle das faturas de dois cartões de crédito (Nubank e Inter), feito para estudar React.
+Controle das faturas de dois cartões de crédito (Nubank e Inter) e de dívidas feitas fora do cartão, feito para estudar React.
 
 - Fatura por mês: cada parcela entra na fatura do mês em que vence
 - Marcar parcelas (ou a fatura inteira) como pagas
+- Aba "Fora do cartão" (`/outros`) para compras parceladas direto com uma pessoa ou loja, com o nome de quem recebe e filtro por credor
 - Gastos meus e de outras pessoas, com filtro por nome
 - Quanto já tenho guardado para pagar a minha parte
 - Dados salvos no navegador (localStorage)

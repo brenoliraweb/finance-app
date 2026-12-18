@@ -27,6 +27,8 @@
     --cor-cartao1-fim: #4c0370;
     --cor-cartao2-inicio: #ea580c;
     --cor-cartao2-fim: #9a3412;
+    --cor-outros-inicio: #0f766e;
+    --cor-outros-fim: #134e4a;
 
     /* raios */
     --raio-p: 10px;
@@ -358,6 +360,11 @@ summary:focus-visible {
     --cor-fim: var(--cor-cartao2-fim);
 }
 
+[data-cartao="outros"] {
+    --cor-inicio: var(--cor-outros-inicio);
+    --cor-fim: var(--cor-outros-fim);
+}
+
 .cartao {
     position: relative;
     overflow: hidden;
@@ -401,6 +408,11 @@ summary:focus-visible {
     border-radius: 7px;
     background: linear-gradient(135deg, #fde68a, #d97706);
     opacity: 0.9;
+}
+
+/* fora do cartão não é um cartão: sem o "chip" decorativo */
+.cartao.avulso::after {
+    display: none;
 }
 
 .cartao-nome {
@@ -711,6 +723,14 @@ summary:focus-visible {
 .item-quem.eu {
     background: var(--cor-secundaria);
     color: var(--cor-texto-suave);
+}
+
+.item-credor {
+    padding: 1px var(--espaco-2);
+    border-radius: var(--raio-pilula);
+    background: #ccfbf1;
+    color: var(--cor-outros-fim);
+    font-weight: 600;
 }
 
 .item-acoes {
