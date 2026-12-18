@@ -35,9 +35,19 @@ export function minhasSaidasDoMes(gastos, mes) {
     const porConta = CONTAS.map((conta) => {
         const itens = itensDoMes(filtrarPorCartao(gastos, conta.id), mes)
             .filter((item) => item.responsavel === "eu");
-        return { conta, valor: somarValores(itens, "valorParcela") };
+        const pendentes = itens.filter((item) => !item.pago);
+        return {
+            conta,
+            valor: somarValores(itens, "valorParcela"),
+            // parte que ainda não foi paga (o resto já saiu da conta)
+            aPagar: somarValores(pendentes, "valorParcela"),
+        };
     });
-    return { porConta, total: somarValores(porConta) };
+    return {
+        porConta,
+        total: somarValores(porConta),
+        aPagar: somarValores(porConta, "aPagar"),
+    };
 }
 
 // Mês anterior, usado para encerrar uma entrada recorrente "a partir deste mês".

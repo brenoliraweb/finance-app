@@ -1205,6 +1205,7 @@ summary:focus-visible {
 
 .balanco-linhas dd {
     font-weight: 600;
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
 }
 
@@ -1217,10 +1218,36 @@ summary:focus-visible {
     font-size: 0.9rem;
 }
 
-.balanco-sobra {
+.balanco-status {
+    margin-left: var(--espaco-2);
+    padding: 1px var(--espaco-2);
+    border-radius: var(--raio-pilula);
+    background: var(--cor-alerta-fundo);
+    color: var(--cor-alerta);
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.balanco-status.pago {
+    background: var(--cor-sucesso-fundo);
+    color: var(--cor-sucesso);
+}
+
+/* conta já paga fica mais apagada: não precisa de atenção */
+.balanco-detalhe:has(.balanco-status.pago) dd {
+    color: var(--cor-texto-suave);
+    font-weight: 500;
+}
+
+.balanco-falta {
     margin-top: var(--espaco-1);
     padding-top: var(--espaco-3);
     border-top: 1px solid var(--cor-borda-suave);
+    font-weight: 600;
+}
+
+.balanco-sobra {
     font-size: 1.1rem;
     font-weight: 700;
     color: var(--cor-sucesso);

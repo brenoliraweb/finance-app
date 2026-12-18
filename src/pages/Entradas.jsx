@@ -143,18 +143,35 @@ function Entradas({ entradas, gastos, onSalvar, onExcluir, onMarcarRecebido }) {
                         <dt>Entradas</dt>
                         <dd className="positivo">{formatarMoeda(totalEntradas)}</dd>
                     </div>
-                    {saidas.porConta.map(({ conta, valor }) => (
-                        <div key={conta.id} className="balanco-detalhe">
-                            <dt>{conta.nome} (minha parte)</dt>
-                            <dd>− {formatarMoeda(valor)}</dd>
-                        </div>
-                    ))}
+                    {saidas.porConta.map(({ conta, valor, aPagar }) => {
+                        // Pago continua descontando da sobra: o dinheiro já saiu.
+                        let situacao = null;
+                        if (valor > 0 && aPagar === 0) situacao = <span className="balanco-status pago">Pago ✓</span>;
+                        else if (aPagar > 0 && aPagar < valor) {
+                            situacao = <span className="balanco-status">falta {formatarMoeda(aPagar)}</span>;
+                        } else if (aPagar > 0) situacao = <span className="balanco-status">a pagar</span>;
+
+                        return (
+                            <div key={conta.id} className="balanco-detalhe">
+                                <dt>
+                                    {conta.nome}
+                                    {situacao}
+                                </dt>
+                                <dd>− {formatarMoeda(valor)}</dd>
+                            </div>
+                        );
+                    })}
+                    <div className="balanco-falta">
+                        <dt>Ainda falta pagar</dt>
+                        <dd>{saidas.aPagar > 0 ? formatarMoeda(saidas.aPagar) : "Nada ✓"}</dd>
+                    </div>
                     <div className={sobra < 0 ? "balanco-sobra negativo" : "balanco-sobra"}>
                         <dt>{sobra < 0 ? "Vai faltar" : "Sobra"}</dt>
                         <dd>{formatarMoeda(Math.abs(sobra))}</dd>
                     </div>
                 </dl>
                 <p className="balanco-nota">
+                    Nas contas entra só a sua parte. O que já foi pago continua descontando da sobra, porque o dinheiro já saiu.
                     Cartões contam no mês em que a fatura vence. Parcelas de outras pessoas não entram.
                 </p>
             </section>
