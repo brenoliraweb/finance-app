@@ -27,6 +27,7 @@ import {
   listarCredores,
   listarPessoas,
   mesesPendentesAntes,
+  situacaoDaFatura,
   somarValores,
 } from "../utils/calculos.js";
 
@@ -92,7 +93,8 @@ function Fatura({
 
   const resumo = calcularResumo(itens);
   const pendentes = itens.filter((item) => !item.pago);
-  const faturaPaga = itens.length > 0 && pendentes.length === 0;
+  // "vazia", "paga", "vencida" ou "aberta"
+  const situacao = situacaoDaFatura(itens, mes, mesAtual);
   const mesesAtrasados = mesesPendentesAntes(gastosDoCartao, mes);
   // minha parte que ainda falta pagar neste mês (parcelas pagas não entram)
   const meusItens = filtrarPorResponsavel(itens, "eu");
@@ -181,9 +183,11 @@ function Fatura({
       <header className="fatura-topo" data-cartao={cartaoId}>
         <div className="fatura-topo-linha">
           <Link to="/" className="voltar">‹ Início</Link>
-          {itens.length > 0 && (
-            <span className={faturaPaga ? "etiqueta paga" : "etiqueta aberta"}>
-              {faturaPaga ? "Paga" : "Em aberto"}
+          {situacao !== "vazia" && (
+            <span className={`etiqueta ${situacao}`}>
+              {situacao === "paga" && "Paga"}
+              {situacao === "vencida" && (avulso ? "Atrasada" : "Vencida")}
+              {situacao === "aberta" && "Em aberto"}
             </span>
           )}
         </div>
@@ -226,7 +230,7 @@ function Fatura({
         <p className="fatura-topo-vencimento">
           {avulso
             ? "Compras parceladas por fora do cartão"
-            : `Vence em ${dataDeVencimento(cartao, mes)}`}
+            : `${situacao === "vencida" ? "Venceu" : "Vence"} em ${dataDeVencimento(cartao, mes)}`}
         </p>
         <p className="fatura-topo-total">{formatarMoeda(resumo.total)}</p>
 

@@ -177,6 +177,11 @@ summary:focus-visible {
     color: var(--cor-sucesso);
 }
 
+.etiqueta.vencida {
+    background: var(--cor-perigo-fundo);
+    color: var(--cor-perigo);
+}
+
 .etiqueta.aberta {
     background: var(--cor-alerta-fundo);
     color: var(--cor-alerta);
@@ -437,6 +442,49 @@ summary:focus-visible {
     opacity: 0.85;
 }
 
+.cartao-cabecalho {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--espaco-2);
+    padding-right: 56px; /* espaço para o "chip" decorativo */
+}
+
+.cartao-situacao {
+    padding: 2px var(--espaco-2);
+    border-radius: var(--raio-pilula);
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+}
+
+.cartao-situacao.paga {
+    background: #fff;
+    color: var(--cor-sucesso);
+}
+
+.cartao-situacao.vencida {
+    background: #fff;
+    color: var(--cor-perigo);
+}
+
+/* fatura vencida: borda vermelha para chamar atenção */
+.cartao[data-situacao="vencida"] {
+    outline: 3px solid var(--cor-perigo);
+    outline-offset: 2px;
+}
+
+.cartao-anterior-paga {
+    font-weight: 700;
+}
+
+.cartao-total-de {
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0;
+}
+
 /* ==========================================================
    7. Fatura: topo colorido com mês e totais
    ========================================================== */
@@ -462,6 +510,11 @@ summary:focus-visible {
 .fatura-topo .etiqueta.aberta {
     background: rgba(255, 255, 255, 0.2);
     color: #fff;
+}
+
+.fatura-topo .etiqueta.vencida {
+    background: #fff;
+    color: var(--cor-perigo);
 }
 
 .fatura-topo .etiqueta.paga {

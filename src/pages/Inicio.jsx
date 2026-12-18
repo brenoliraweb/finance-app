@@ -1,8 +1,14 @@
 import { Link } from 'react-router';
 import { CONTAS, rotaDaConta } from '../data/cartoes.js';
 import { formatarMoeda } from '../utils/formatar.js';
-import { calcularResumo, filtrarPorCartao, itensDoMes } from '../utils/calculos.js';
-import { dataDeVencimento, mesFaturaAtual, nomeDoMes } from '../utils/datas.js';
+import { resumoDaConta } from '../utils/calculos.js';
+import { capitalizar, dataDeVencimento, nomeDoMes } from '../utils/datas.js';
+
+const ROTULOS_SITUACAO = {
+    paga: 'Paga',
+    vencida: 'Vencida',
+    aberta: 'Em aberto',
+};
 
 const Inicio = ({ gastos }) => {
   return (
@@ -13,36 +19,73 @@ const Inicio = ({ gastos }) => {
         </header>
 
         <div className='grade-cartoes'>
-            {CONTAS.map((cartao) => {
-                // cada cartão mostra a fatura em aberto agora
-                const mes = mesFaturaAtual(cartao);
-                const itens = itensDoMes(filtrarPorCartao(gastos, cartao.id), mes);
-                const resumo = calcularResumo(itens);
-                const aPagar = itens.filter((item) => !item.pago).length;
+            {CONTAS.map((conta) => {
+                // Mostra a fatura vencida (se houver) ou a fatura em aberto agora.
+                const r = resumoDaConta(gastos, conta);
+                const avulso = Boolean(conta.avulso);
+                const rotuloSituacao =
+                    avulso && r.situacao === 'vencida' ? 'Atrasada' : ROTULOS_SITUACAO[r.situacao];
 
-                let situacao = '';
-                if (itens.length > 0) {
-                    situacao = aPagar === 0 ? ', paga' : `, ${aPagar} a pagar`;
+                let rodape;
+                if (avulso) {
+                    rodape = r.situacao === 'vencida'
+                        ? `Parcelas atrasadas, ${r.quantidadeAPagar} a pagar`
+                        : 'Compras parceladas por fora';
+                } else if (r.situacao === 'vencida') {
+                    rodape = `Venceu em ${dataDeVencimento(conta, r.mes)}`;
+                } else {
+                    rodape = `Vence em ${dataDeVencimento(conta, r.mes)}`;
+                }
+                // Ex: depois do dia 10 o Nubank já mostra a fatura seguinte;
+                // o aviso deixa claro que a anterior foi paga.
+                const avisoAnterior = r.anteriorPaga
+                    ? `${capitalizar(nomeDoMes(r.mesAnterior).split(' de ')[0])} paga ✓`
+                    : null;
+                if (r.outrasVencidas > 0) {
+                    rodape += ` (+${r.outrasVencidas} ${r.outrasVencidas === 1 ? 'mês' : 'meses'} sem pagar)`;
                 }
 
                 return (
                     <Link
-                        key={cartao.id}
-                        to={rotaDaConta(cartao)}
-                        className={cartao.avulso ? 'cartao avulso' : 'cartao'}
-                        data-cartao={cartao.id}
+                        key={conta.id}
+                        to={`${rotaDaConta(conta)}?mes=${r.mes}`}
+                        className={avulso ? 'cartao avulso' : 'cartao'}
+                        data-cartao={conta.id}
+                        data-situacao={r.situacao}
                     >
-                        <span className='cartao-nome'>{cartao.nome}</span>
-                        <small>{cartao.avulso ? 'Parcelas de' : 'Fatura de'} {nomeDoMes(mes)}</small>
-                        <strong className='cartao-total'>{formatarMoeda(resumo.total)}</strong>
-                        <div className='cartao-divisao'>
-                            <span>Meu: {formatarMoeda(resumo.meu)}</span>
-                            <span>Terceiros: {formatarMoeda(resumo.terceiros)}</span>
-                        </div>
+                        <span className='cartao-cabecalho'>
+                            <span className='cartao-nome'>{conta.nome}</span>
+                            {rotuloSituacao && (
+                                <span className={`cartao-situacao ${r.situacao}`}>{rotuloSituacao}</span>
+                            )}
+                        </span>
+                        <small>{avulso ? 'Parcelas de' : 'Fatura de'} {nomeDoMes(r.mes)}</small>
+
+                        {r.situacao === 'paga' ? (
+                            <>
+                                <strong className='cartao-total'>{avulso ? 'Tudo pago' : 'Fatura paga'}</strong>
+                                <div className='cartao-divisao'>
+                                    <span>Total pago: {formatarMoeda(r.total)}</span>
+                                </div>
+                            </>
+                        ) : (
+                            <>
+                                <strong className='cartao-total'>
+                                    {formatarMoeda(r.aPagar.total)}
+                                    {r.aPagar.total < r.total && (
+                                        <small className='cartao-total-de'> de {formatarMoeda(r.total)}</small>
+                                    )}
+                                </strong>
+                                <div className='cartao-divisao'>
+                                    <span>Meu: {formatarMoeda(r.aPagar.meu)}</span>
+                                    <span>Terceiros: {formatarMoeda(r.aPagar.terceiros)}</span>
+                                </div>
+                            </>
+                        )}
+
                         <small>
-                            {cartao.avulso
-                                ? `Compras parceladas por fora${situacao}`
-                                : `Vence em ${dataDeVencimento(cartao, mes)}${situacao}`}
+                            {rodape}
+                            {avisoAnterior && <span className='cartao-anterior-paga'> · {avisoAnterior}</span>}
                         </small>
                     </Link>
                 );

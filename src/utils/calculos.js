@@ -119,3 +119,39 @@ export function listarCredores(gastos) {
 export function filtrarPorCredor(gastos, credor) {
     return gastos.filter((g) => g.credor === credor);
 }
+
+// Situação de uma fatura (ou mês, fora do cartão):
+// "vazia" (sem parcelas), "paga" (tudo pago), "vencida" (passou do vencimento
+// com parcela sem pagar) ou "aberta" (ainda dentro do prazo).
+// Um mês anterior à fatura em aberto hoje já passou do vencimento.
+export function situacaoDaFatura(itens, mes, mesAtual) {
+    if (itens.length === 0) return "vazia";
+    if (itens.every((item) => item.pago)) return "paga";
+    return mes < mesAtual ? "vencida" : "aberta";
+}
+
+// Resumo de uma conta para a tela inicial. Se existe fatura vencida sem pagar,
+// ela tem prioridade (é o que precisa de atenção); senão, mostra a fatura atual.
+export function resumoDaConta(gastos, conta, hoje = new Date()) {
+    const gastosDaConta = filtrarPorCartao(gastos, conta.id);
+    const mesAtual = mesFaturaAtual(conta, hoje);
+    const vencidas = mesesPendentesAntes(gastosDaConta, mesAtual);
+    const mes = vencidas.length > 0 ? vencidas[0] : mesAtual;
+
+    const itens = itensDoMes(gastosDaConta, mes);
+    const pendentes = itens.filter((item) => !item.pago);
+
+    return {
+        mes,
+        situacao: situacaoDaFatura(itens, mes, mesAtual),
+        total: somarValores(itens, "valorParcela"),
+        aPagar: calcularResumo(pendentes),
+        quantidadeAPagar: pendentes.length,
+        outrasVencidas: Math.max(vencidas.length - 1, 0),
+        // fatura do mês anterior foi paga por completo (mostrada como aviso no card)
+        anteriorPaga: mes === mesAtual && situacaoDaFatura(
+            itensDoMes(gastosDaConta, somarMeses(mesAtual, -1)), somarMeses(mesAtual, -1), mesAtual
+        ) === "paga",
+        mesAnterior: somarMeses(mesAtual, -1),
+    };
+}
