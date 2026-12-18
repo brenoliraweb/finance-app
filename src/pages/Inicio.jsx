@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { CONTAS, rotaDaConta } from '../data/cartoes.js';
+import { CARTOES, rotaDaConta } from '../data/cartoes.js';
 import { formatarMoeda } from '../utils/formatar.js';
 import { resumoDaConta } from '../utils/calculos.js';
 import { capitalizar, dataDeVencimento, nomeDoMes } from '../utils/datas.js';
@@ -14,12 +14,12 @@ const Inicio = ({ gastos }) => {
   return (
     <main className='container'>
         <header className='inicio-topo'>
-            <h1>Finance</h1>
-            <p>Suas faturas e dívidas em aberto</p>
+            <h1>Cartões</h1>
+            <p>Suas faturas em aberto</p>
         </header>
 
         <div className='grade-cartoes'>
-            {CONTAS.map((conta) => {
+            {CARTOES.map((conta) => {
                 // Mostra a fatura vencida (se houver) ou a fatura em aberto agora.
                 const r = resumoDaConta(gastos, conta);
                 const avulso = Boolean(conta.avulso);

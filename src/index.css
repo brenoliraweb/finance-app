@@ -29,6 +29,8 @@
     --cor-cartao2-fim: #9a3412;
     --cor-outros-inicio: #0f766e;
     --cor-outros-fim: #134e4a;
+    --cor-entradas-inicio: #1d4ed8;
+    --cor-entradas-fim: #1e3a8a;
 
     /* raios */
     --raio-p: 10px;
@@ -119,7 +121,9 @@ summary:focus-visible {
 .container {
     max-width: 720px;
     margin: 0 auto;
-    padding: var(--espaco-5) var(--espaco-4) var(--espaco-6);
+    /* espaço embaixo para o conteúdo não ficar atrás do menu fixo */
+    padding: var(--espaco-5) var(--espaco-4)
+        calc(var(--espaco-6) + 72px + env(safe-area-inset-bottom));
 }
 
 .inicio-topo {
@@ -363,6 +367,11 @@ summary:focus-visible {
 [data-cartao="cartao2"] {
     --cor-inicio: var(--cor-cartao2-inicio);
     --cor-fim: var(--cor-cartao2-fim);
+}
+
+[data-cartao="entradas"] {
+    --cor-inicio: var(--cor-entradas-inicio);
+    --cor-fim: var(--cor-entradas-fim);
 }
 
 [data-cartao="outros"] {
@@ -1103,4 +1112,130 @@ summary:focus-visible {
     .botao-novo {
         width: auto;
     }
+}
+
+/* ==========================================================
+   Menu inferior (Cartões, Fora do cartão, Entradas)
+   ========================================================== */
+.menu-inferior {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 720px;
+    margin: 0 auto;
+    padding: var(--espaco-1) var(--espaco-2) calc(var(--espaco-1) + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--cor-borda-suave);
+}
+
+.menu-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: var(--espaco-2) var(--espaco-1);
+    border-radius: var(--raio-m);
+    color: var(--cor-texto-suave);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.menu-item svg {
+    width: 22px;
+    height: 22px;
+}
+
+.menu-item.ativo {
+    color: var(--cor-texto);
+    background: var(--cor-secundaria);
+}
+
+.menu-item:focus-visible {
+    outline: 2px solid var(--cor-texto);
+    outline-offset: 2px;
+}
+
+@media (min-width: 720px) {
+    .menu-inferior {
+        bottom: var(--espaco-3);
+        border: 1px solid var(--cor-borda-suave);
+        border-radius: var(--raio-g);
+        box-shadow: var(--sombra-g);
+    }
+}
+
+/* ==========================================================
+   Entradas: balanço do mês
+   ========================================================== */
+.fatura-topo-titulo-pequeno {
+    font-weight: 700;
+    font-size: 1.15rem;
+}
+
+.balanco {
+    margin-bottom: var(--espaco-4);
+    padding: var(--espaco-4);
+    border-radius: var(--raio-g);
+    background: var(--cor-superficie);
+    box-shadow: var(--sombra-p);
+}
+
+.balanco h2 {
+    font-size: 1rem;
+    margin-bottom: var(--espaco-3);
+}
+
+.balanco-linhas {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+}
+
+.balanco-linhas > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+}
+
+.balanco-linhas dd {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.balanco-linhas .positivo {
+    color: var(--cor-sucesso);
+}
+
+.balanco-detalhe {
+    color: var(--cor-texto-suave);
+    font-size: 0.9rem;
+}
+
+.balanco-sobra {
+    margin-top: var(--espaco-1);
+    padding-top: var(--espaco-3);
+    border-top: 1px solid var(--cor-borda-suave);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--cor-sucesso);
+}
+
+.balanco-sobra.negativo {
+    color: var(--cor-perigo);
+}
+
+.balanco-nota {
+    margin-top: var(--espaco-3);
+    font-size: 0.8rem;
+    color: var(--cor-texto-suave);
+}
+
+.modal-acoes-coluna {
+    grid-template-columns: 1fr;
 }

@@ -96,3 +96,30 @@ export function IconeMenos() {
         </Svg>
     );
 }
+
+export function IconeCartao() {
+    return (
+        <Svg>
+            <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
+            <path d="M3 10h18M7 15h3" />
+        </Svg>
+    );
+}
+
+export function IconeLoja() {
+    return (
+        <Svg>
+            <path d="M4 9.5l1.5-4.5h13L20 9.5M4 9.5h16M4 9.5v9.5h16V9.5" />
+            <path d="M9.5 19v-5h5v5" />
+        </Svg>
+    );
+}
+
+export function IconeEntrada() {
+    return (
+        <Svg>
+            <path d="M12 4v11M7.5 10.5L12 15l4.5-4.5" />
+            <path d="M5 19.5h14" />
+        </Svg>
+    );
+}

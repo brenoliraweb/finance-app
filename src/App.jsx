@@ -4,6 +4,9 @@ import { normalizarGasto } from './utils/calculos.js';
 
 import Inicio from './pages/Inicio.jsx';
 import Fatura from './pages/Fatura.jsx';
+import Entradas from './pages/Entradas.jsx';
+import MenuInferior from './components/MenuInferior.jsx';
+import { normalizarEntrada } from './utils/entradas.js';
 
 const App = () => {
 
@@ -19,6 +22,30 @@ const App = () => {
   // Cria um objeto novo copiando os valores antigos e trocando só o da chave.
   const alterarGuardado = (chave, valor) => {
     setValoresGuardados({ ...valoresGuardados, [chave]: valor });
+  };
+
+  // Entradas de dinheiro (salário, freela...), separadas dos gastos.
+  const [entradasSalvas, setEntradas] = useLocalStorage('finance:entradas', []);
+  const entradas = entradasSalvas.map(normalizarEntrada);
+
+  // Adiciona uma entrada nova ou troca a que tem o mesmo id.
+  const salvarEntrada = (entrada) => {
+    const existe = entradas.some((e) => e.id === entrada.id);
+    setEntradas(existe ? entradas.map((e) => (e.id === entrada.id ? entrada : e)) : [...entradas, entrada]);
+  };
+
+  const excluirEntrada = (id) => {
+    setEntradas(entradas.filter((e) => e.id !== id));
+  };
+
+  const marcarRecebido = (id, mes, recebido) => {
+    setEntradas(
+      entradas.map((e) => {
+        if (e.id !== id) return e;
+        const semEsteMes = e.mesesRecebidos.filter((m) => m !== mes);
+        return { ...e, mesesRecebidos: recebido ? [...semEsteMes, mes] : semEsteMes };
+      })
+    );
   };
 
   const adicionarGasto = (novoGasto) => {
@@ -57,12 +84,27 @@ const App = () => {
   };
 
   return (
+    <>
     <Routes>
       <Route path='/' element={<Inicio gastos={gastos} />} />
       <Route path='/cartao/:cartaoId' element={<Fatura {...propsFatura} />} />
       {/* Mesma tela da fatura, mas para as dívidas feitas fora do cartão */}
       <Route path='/outros' element={<Fatura {...propsFatura} contaId='outros' />} />
+      <Route
+        path='/entradas'
+        element={
+          <Entradas
+            entradas={entradas}
+            gastos={gastos}
+            onSalvar={salvarEntrada}
+            onExcluir={excluirEntrada}
+            onMarcarRecebido={marcarRecebido}
+          />
+        }
+      />
     </Routes>
+    <MenuInferior />
+    </>
   )
 };
 

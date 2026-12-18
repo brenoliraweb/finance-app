@@ -182,7 +182,8 @@ function Fatura({
     <main className="container">
       <header className="fatura-topo" data-cartao={cartaoId}>
         <div className="fatura-topo-linha">
-          <Link to="/" className="voltar">‹ Início</Link>
+          {/* fora do cartão é uma aba do menu: não precisa de "voltar" */}
+          {avulso ? <span /> : <Link to="/" className="voltar">‹ Cartões</Link>}
           {situacao !== "vazia" && (
             <span className={`etiqueta ${situacao}`}>
               {situacao === "paga" && "Paga"}
